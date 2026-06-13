@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ✅ Coleção pública de cadastro de profissionais
+    match /profissionais_fundadores/{document} {
+      // Permite leitura para qualquer pessoa (verificar WhatsApp duplicado, contar vagas)
+      allow read: if true;
+      // Permite escrita sem autenticação (cadastro público)
+      allow create: if true;
+      // Impede alteração ou exclusão por usuários não autenticados
+      allow update, delete: if false;
+    }
+
+    // 🚫 Negar acesso a qualquer outra coleção
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
